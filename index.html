@@ -480,11 +480,40 @@
     let draftPhotos = [];
     let lbPhotos = [];
     let lbIndex = 0;
+let remoteDataCache = null;
+let remoteDataPromise = null;
 
-    const load = (k, fallback) => {
-      try { return JSON.parse(localStorage.getItem(k)) ?? fallback; }
-      catch { return fallback; }
-    };
+async function fetchRemoteData() {
+  if (remoteDataCache) return remoteDataCache;
+  if (remoteDataPromise) return remoteDataPromise;
+
+  remoteDataPromise = fetch('./data.json', { cache: 'no-store' })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      remoteDataCache = data;
+      return data;
+    })
+    .catch(() => null);
+
+  return remoteDataPromise;
+}
+
+const load = (k, fallback) => {
+  try {
+    const raw = localStorage.getItem(k);
+    if (raw !== null) return JSON.parse(raw);
+  } catch {}
+
+  if (remoteDataCache && Object.prototype.hasOwnProperty.call(remoteDataCache, k)) {
+    try {
+      localStorage.setItem(k, JSON.stringify(remoteDataCache[k]));
+    } catch {}
+    return remoteDataCache[k];
+  }
+
+  return fallback;
+};
+    
     const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
     function parsePriceNumber(raw) {
@@ -1016,11 +1045,32 @@
       renderReviews();
       renderAdminModels();
     }
-
-    updateCartBadge();
-    renderSettings();
-    renderCatalog();
-    renderReviews();
+(async () => {
+  const remote = await fetchRemoteData();
+  if (remote && typeof remote === 'object') {
+    const map = {
+      models: KEYS.models,
+      reviews: KEYS.reviews,
+      settings: KEYS.settings,
+      cart: KEYS.cart
+    };
+    for (const [srcKey, storageKey] of Object.entries(map)) {
+      if (localStorage.getItem(storageKey) === null && remote[srcKey] !== undefined) {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(remote[srcKey]));
+        } catch {}
+      }
+    }
+  }
+  updateCartBadge();
+  renderSettings();
+  renderCatalog();
+  renderReviews();
+  if (typeof renderAdminModels === 'function') {
+    renderAdminModels();
+  }
+})();
+   
   </script>
 </body>
 </html>

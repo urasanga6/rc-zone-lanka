@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RC ZONE LANKA — Official RC Showcase & Pre-Orders</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --panel: #0e1624;
+      --panel-2: #131f33;
+      --line: rgba(0, 136, 255, 0.24);
+      --text: #eef6ff;
+      --muted: #9bb3cf;
+      --blue: #0088ff;
+      --blue-2: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, rgba(0, 136, 255, 0.16), transparent 45%), var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(7, 11, 18, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      max-width: 1180px; margin: 0 auto; padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img {
+      width: 44px; height: 44px; border-radius: 10px; object-fit: cover;
+      border: 1px solid var(--blue); background: var(--panel);
+    }
+    .brand-title { font-weight: 800; letter-spacing: 0.6px; color: var(--blue-2); font-size: 1.05rem; }
+    .brand-sub { font-size: 0.76rem; color: var(--muted); }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .nav-links a { font-size: 0.9rem; color: var(--muted); padding: 6px 10px; border-radius: 8px; }
+    .nav-links a:hover { color: var(--text); background: rgba(0, 136, 255, 0.12); }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 26px 18px; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, rgba(0, 136, 255, 0.18), rgba(14, 22, 36, 0.95));
+      border: 1px solid var(--line); border-radius: 18px; padding: 30px 24px;
+      display: grid; gap: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(1.7rem, 3.6vw, 2.6rem);
+      color: var(--blue-2); text-shadow: 0 0 24px rgba(0, 136, 255, 0.35);
+    }
+    .hero p { color: var(--muted); max-width: 760px; }
+    .badges-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .info-pill {
+      background: rgba(0, 136, 255, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--text); padding: 8px 14px; border-radius: 999px; font-size: 0.86rem; font-weight: 600;
+    }
+    .info-pill.highlight {
+      background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.45);
+    }
+    .cargo-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 8px;
+    }
+    .cargo-card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    }
+    .cargo-card strong { color: var(--blue-2); display: block; margin-bottom: 2px; }
+    .cargo-card span { color: var(--muted); font-size: 0.88rem; }
+
+    /* Filters */
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin: 30px 0 16px;
+    }
+    .section-head h2 { color: var(--blue-2); font-size: 1.35rem; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--line);
+      padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 0.86rem;
+    }
+    .chip.active, .chip:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    /* Grid & Cards */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .card-gallery { position: relative; background: #05080e; aspect-ratio: 16 / 10; overflow: hidden; }
+    .card-gallery img.main-photo {
+      width: 100%; height: 100%; object-fit: cover; cursor: zoom-in;
+      transition: transform 0.25s ease; display: block;
+    }
+    .card-gallery img.main-photo:hover { transform: scale(1.04); }
+    .badge {
+      position: absolute; top: 10px; left: 10px; padding: 4px 10px;
+      border-radius: 999px; font-size: 0.75rem; font-weight: 800; color: #051018;
+    }
+    .badge.stock { background: var(--green); }
+    .badge.preorder { background: var(--amber); }
+    .photo-count {
+      position: absolute; bottom: 10px; right: 10px;
+      background: rgba(7, 11, 18, 0.85); border: 1px solid var(--line);
+      color: var(--blue-2); padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    }
+    .thumbs {
+      display: flex; gap: 6px; padding: 8px 12px 0; overflow-x: auto;
+    }
+    .thumbs img {
+      width: 48px; height: 36px; object-fit: cover; border-radius: 6px;
+      border: 1px solid transparent; cursor: pointer; opacity: 0.7; flex-shrink: 0;
+    }
+    .thumbs img.active, .thumbs img:hover { opacity: 1; border-color: var(--blue-2); }
+
+    .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card-cat { font-size: 0.75rem; color: var(--blue-2); text-transform: uppercase; letter-spacing: 0.6px; }
+    .card-title { font-size: 1.08rem; font-weight: 700; }
+    .price { font-size: 1.15rem; font-weight: 800; color: var(--blue-2); margin-top: auto; }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .cargo-box { display: grid; gap: 4px; margin-top: 4px; }
+    .cargo-note { font-size: 0.78rem; color: var(--muted); }
+    .cargo-note.warn { color: var(--amber); font-weight: 600; }
+
+    .btn {
+      background: var(--blue); color: #fff; border: none; border-radius: 10px;
+      padding: 9px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:hover { background: var(--blue-2); color: #04101d; }
+    .btn.secondary { background: var(--panel-2); border: 1px solid var(--line); color: var(--text); }
+    .btn.danger { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .btn.wa { background: #16a34a; color: #fff; }
+    .btn.small { padding: 6px 10px; font-size: 0.8rem; }
+
+    /* Feedback */
+    .feedback-box {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px;
+      margin-bottom: 18px; display: grid; gap: 12px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.9rem;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .review-card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+      display: grid; gap: 8px;
+    }
+    .review-photos { display: flex; gap: 8px; flex-wrap: wrap; }
+    .review-photos img {
+      width: 78px; height: 62px; object-fit: cover; border-radius: 8px;
+      border: 1px solid var(--line); cursor: zoom-in;
+    }
+    .empty {
+      background: var(--panel); border: 1px dashed var(--line); border-radius: 16px;
+      padding: 32px; text-align: center; color: var(--muted);
+    }
+
+    /* Cart Drawer */
+    .cart-drawer {
+      display: none; position: fixed; inset: 0; z-index: 95;
+      background: rgba(0, 0, 0, 0.72); justify-content: flex-end;
+    }
+    .cart-drawer.open { display: flex; }
+    .cart-panel {
+      width: 100%; max-width: 410px; height: 100%; background: var(--panel);
+      border-left: 1px solid var(--blue); padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .cart-items { flex: 1; overflow-y: auto; display: grid; gap: 10px; }
+    .cart-row {
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .qty-box { display: flex; align-items: center; gap: 6px; }
+
+    /* Footer & Floating WhatsApp */
+    footer {
+      border-top: 1px solid var(--line); margin-top: 44px; padding: 26px 18px;
+      background: rgba(5, 8, 14, 0.92);
+    }
+    .footer-inner {
+      max-width: 1180px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .socials { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .wa-float {
+      position: fixed; right: 18px; bottom: 18px; z-index: 60;
+      background: #16a34a; color: #fff; font-weight: 800;
+      padding: 12px 16px; border-radius: 999px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 90;
+      background: rgba(0, 0, 0, 0.78); padding: 18px; overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; align-items: center; justify-content: center; }
+    .modal {
+      width: 100%; max-width: 680px; background: var(--panel);
+      border: 1px solid var(--blue); border-radius: 16px; padding: 22px;
+      display: grid; gap: 14px; max-height: 90vh; overflow-y: auto;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .modal-head h3 { color: var(--blue-2); }
+    .specs-body {
+      white-space: pre-line; color: var(--text); font-size: 0.95rem;
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(0, 0, 0, 0.94); align-items: center; justify-content: center; padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 94vw; max-height: 88vh; object-fit: contain;
+      border-radius: 12px; border: 1px solid var(--blue);
+      box-shadow: 0 0 36px rgba(0, 136, 255, 0.35);
+    }
+    .lb-btn {
+      position: fixed; background: rgba(14, 22, 36, 0.9); color: #fff;
+      border: 1px solid var(--blue); border-radius: 10px; cursor: pointer;
+      font-size: 24px; padding: 8px 15px;
+    }
+    .lb-close { top: 18px; right: 20px; }
+    .lb-prev { left: 18px; top: 50%; transform: translateY(-50%); }
+    .lb-next { right: 18px; top: 50%; transform: translateY(-50%); }
+    .lb-counter {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: rgba(14, 22, 36, 0.9); border: 1px solid var(--line);
+      color: var(--blue-2); padding: 5px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="#top">
+        <img id="headerLogo" src="images/logo.png" alt="RC ZONE LANKA Logo" onerror="this.style.opacity='0.25'" />
+        <div>
+          <div class="brand-title">RC ZONE LANKA</div>
+          <div class="brand-sub" id="headerLocation">Monaragala, Sri Lanka • Official RC Showcase</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#catalog">Catalog</a>
+        <a href="#feedback">Feedback</a>
+        <a id="navWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        <button class="btn small" type="button" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <h1>RC ZONE LANKA</h1>
+      <p>Sri Lanka's RC Crawlers, High-Speed Models, Upgrades & Pre-Orders. Click any photo to open full screen.</p>
+      <div class="badges-row">
+        <div class="info-pill highlight">📍 Location: <span id="heroLocation">Monaragala, Sri Lanka</span></div>
+        <div class="info-pill highlight">🚚 Island Wide Free Delivery</div>
+        <div class="info-pill">💳 Card Payment Available</div>
+        <div class="info-pill">✨ Koko Payment Available</div>
+        <div class="info-pill">3 Months Warranty (මාස 3ක වගකීමක්)</div>
+        <div class="info-pill">1 Year Free Repair Warranty (අවුරුද්දක ෆ්‍රී රෙපෙයා වොරන්ටිය)</div>
+      </div>
+      <div class="cargo-strip">
+        <div class="cargo-card">
+          <strong>Sea Cargo Pre-Order</strong>
+          <span>45–55 Days delivery window (Listed price)</span>
+        </div>
+        <div class="cargo-card">
+          <strong>Air Cargo Pre-Order</strong>
+          <span>14 Days express delivery (Price increases)</span>
+        </div>
+        <div class="cargo-card">
+          <strong>Payments & Delivery</strong>
+          <span>Koko • Card • Island Wide Free Delivery</span>
+        </div>
+      </div>
+    </section>
+
+    <div id="catalog" class="section-head">
+      <h2>RC Models Catalog</h2>
+      <div class="filters" id="filterChips">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="stock">In Stock</button>
+        <button class="chip" data-filter="preorder">Pre-Order</button>
+        <button class="chip" data-filter="Crawler">Crawler</button>
+        <button class="chip" data-filter="High-Speed">High-Speed</button>
+        <button class="chip" data-filter="Parts">Parts</button>
+      </div>
+    </div>
+    <div id="catalogGrid" class="grid"></div>
+
+    <div id="feedback" class="section-head">
+      <h2>Customer Feedback & Ratings</h2>
+    </div>
+    <form id="feedbackForm" class="feedback-box">
+      <div class="form-grid">
+        <input id="revName" type="text" placeholder="Your Name" required />
+        <select id="revRating">
+          <option value="5">★★★★★ (5/5)</option>
+          <option value="4">★★★★☆ (4/5)</option>
+          <option value="3">★★★☆☆ (3/5)</option>
+          <option value="2">★★☆☆☆ (2/5)</option>
+          <option value="1">★☆☆☆☆ (1/5)</option>
+        </select>
+        <input id="revPhotos" type="file" accept="image/*" multiple />
+      </div>
+      <textarea id="revText" placeholder="Share your experience with RC ZONE LANKA..." required></textarea>
+      <div><button class="btn" type="submit">Submit Feedback</button></div>
+    </form>
+    <div id="feedbackList" class="grid"></div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong style="color:var(--blue-2);">RC ZONE LANKA</strong>
+        <div style="color:var(--muted);font-size:0.86rem;" id="footerLocation">📍 Monaragala, Sri Lanka • WhatsApp: 0702611854</div>
+      </div>
+      <div class="socials" id="socialLinks"></div>
+      <button class="btn secondary small" id="adminLockBtn" type="button">🔒 Admin</button>
+    </div>
+  </footer>
+
+  <a id="floatWa" class="wa-float" href="#" target="_blank" rel="noopener">WhatsApp</a>
+
+  <!-- Specs Modal -->
+  <div id="specsModal" class="modal-backdrop" onclick="if(event.target.id==='specsModal')closeModal('specsModal')">
+    <div class="modal" style="max-width: 540px;">
+      <div class="modal-head">
+        <h3 id="specsTitle">RC Specifications</h3>
+        <button class="btn secondary small" type="button" onclick="closeModal('specsModal')">✕</button>
+      </div>
+      <div id="specsPrice" style="font-weight:800;color:var(--blue-2);"></div>
+      <div id="specsBody" class="specs-body"></div>
+    </div>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div id="cartDrawer" class="cart-drawer" onclick="handleCartBackdrop(event)">
+    <div class="cart-panel">
+      <div class="modal-head">
+        <h3>🛒 Your Order Cart</h3>
+        <button class="btn secondary small" type="button" onclick="closeCart()">✕</button>
+      </div>
+      <div style="font-size:0.84rem;color:var(--muted);">
+        Add multiple RC models • WhatsApp sends RC Name, Qty, Price & Payment Method
+      </div>
+      <div id="cartItems" class="cart-items"></div>
+      <div style="display:grid;gap:8px;">
+        <select id="custPayMethod">
+          <option value="WhatsApp / Cash">Payment: Bank Transfer / Cash</option>
+          <option value="Koko Payment">Payment: Koko Payment</option>
+          <option value="Card Payment">Payment: Card Payment</option>
+        </select>
+        <button class="btn wa" type="button" onclick="sendCartToWhatsApp()">Send Order to WhatsApp (0702611854)</button>
+        <button class="btn danger small" type="button" onclick="clearCart()">Clear Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Modal -->
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 380px;">
+      <div class="modal-head">
+        <h3>Admin Unlock</h3>
+        <button class="btn secondary small" onclick="closeModal('pinModal')">✕</button>
+      </div>
+      <input id="pinInput" type="password" placeholder="Enter PIN (default: 1234)" />
+      <button class="btn" id="pinSubmitBtn" type="button">Unlock</button>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard Modal -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>RC ZONE LANKA — Admin Dashboard</h3>
+        <button class="btn secondary small" onclick="closeModal('adminModal')">✕</button>
+      </div>
+
+      <form id="modelForm" class="feedback-box" style="margin:0;">
+        <strong>Add / Update Model (Multi-Photo)</strong>
+        <input type="hidden" id="editModelId" />
+        <div class="form-grid">
+          <input id="mName" type="text" placeholder="Model Name" required />
+          <input id="mPrice" type="text" placeholder="Price (e.g. LKR 120,000)" required />
+          <select id="mStatus">
+            <option value="stock">In Stock (Green)</option>
+            <option value="preorder">Pre-Order (Yellow)</option>
+          </select>
+          <select id="mCategory">
+            <option value="Crawler">Crawler</option>
+            <option value="High-Speed">High-Speed</option>
+            <option value="Parts">Parts</option>
+          </select>
+          <select id="mCargo">
+            <option value="Local Stock">Local Stock</option>
+            <option value="Sea Cargo (45–55 Days)">Sea Cargo (45–55 Days)</option>
+            <option value="Air Cargo (14 Days)">Air Cargo (14 Days)</option>
+          </select>
+          <input id="mPhotos" type="file" accept="image/*" multiple />
+        </div>
+        <div id="mPhotoPreview" class="review-photos"></div>
+        <textarea id="mSpecs" placeholder="Specs / Upgrades (shown inside Specs button)..."></textarea>
+        <div class="card-actions">
+          <button class="btn" type="submit">Save Model</button>
+          <button class="btn secondary" type="button" onclick="resetModelForm()">Clear</button>
+        </div>
+      </form>
+
+      <div class="feedback-box" style="margin:0;">
+        <strong>Settings & Links</strong>
+        <div class="form-grid">
+          <input id="sLocation" type="text" placeholder="Location (e.g. Monaragala, Sri Lanka)" />
+          <input id="sWa" type="text" placeholder="WhatsApp (e.g. 94702611854)" />
+          <input id="sFb" type="text" placeholder="Facebook URL" />
+          <input id="sTt" type="text" placeholder="TikTok URL" />
+          <input id="sYt" type="text" placeholder="YouTube URL (optional)" />
+          <input id="sPin" type="text" placeholder="New Admin PIN" />
+          <input id="sLogo" type="file" accept="image/*" />
+        </div>
+        <div class="card-actions">
+          <button class="btn" type="button" onclick="saveSettings()">Save Settings</button>
+          <button class="btn secondary" type="button" onclick="exportBackup()">Export JSON</button>
+          <button class="btn danger" type="button" onclick="clearAllStorage()">Reset All Data</button>
+        </div>
+      </div>
+
+      <div id="adminModelList" class="grid"></div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Lightbox -->
+  <div id="lightbox" class="lightbox" onclick="handleLightboxBackdrop(event)">
+    <button class="lb-btn lb-close" type="button" onclick="closeLightbox()">✕</button>
+    <button class="lb-btn lb-prev" type="button" onclick="stepLightbox(-1)">‹</button>
+    <img id="lbImg" src="" alt="Full View" />
+    <button class="lb-btn lb-next" type="button" onclick="stepLightbox(1)">›</button>
+    <div id="lbCounter" class="lb-counter">1 / 1</div>
+  </div>
+
+  <script>
+    const KEYS = {
+      models: 'rczl_models_v2',
+      reviews: 'rczl_reviews_v2',
+      settings: 'rczl_settings_v2',
+      cart: 'rczl_cart_v2'
+    };
+    const DEFAULT_SETTINGS = {
+      pin: '1234',
+      location: 'Monaragala, Sri Lanka',
+      wa: '94702611854',
+      fb: 'https://facebook.com',
+      tt: 'https://tiktok.com',
+      yt: '',
+      logo: 'images/logo.png'
+    };
+
+    let activeFilter = 'all';
+    let draftPhotos = [];
+    let lbPhotos = [];
+    let lbIndex = 0;
+
+    const load = (k, fallback) => {
+      try { return JSON.parse(localStorage.getItem(k)) ?? fallback; }
+      catch { return fallback; }
+    };
+    const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    function parsePriceNumber(raw) {
+      const cleaned = String(raw || '').replace(/[^\d.]/g, '');
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : Number.MAX_SAFE_INTEGER;
+    }
+
+    function compareByPriceAsc(a, b) {
+      const diff = parsePriceNumber(a.price) - parsePriceNumber(b.price);
+      if (diff !== 0) return diff;
+      return String(a.name || '').localeCompare(String(b.name || ''));
+    }
+
+    function getSortedModels(models, filter) {
+      const filtered = models.filter(m => {
+        if (filter === 'all') return true;
+        if (filter === 'stock' || filter === 'preorder') return m.status === filter;
+        return m.category === filter;
+      });
+
+      if (filter === 'all') {
+        const stockList = filtered.filter(m => m.status !== 'preorder').sort(compareByPriceAsc);
+        const preorderList = filtered.filter(m => m.status === 'preorder').sort(compareByPriceAsc);
+        return [...stockList, ...preorderList];
+      }
+
+      return filtered.sort(compareByPriceAsc);
+    }
+
+    function normalizeWaNumber(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      if (!digits) return '94702611854';
+      if (digits.startsWith('0') && digits.length === 10) return '94' + digits.slice(1);
+      return digits;
+    }
+
+    function compressImage(file, maxW = 850, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openSpecs(modelId) {
+      const m = load(KEYS.models, []).find(x => String(x.id) === String(modelId));
+      if (!m) return;
+      document.getElementById('specsTitle').textContent = m.name;
+      document.getElementById('specsPrice').textContent = m.price || '';
+      document.getElementById('specsBody').textContent = (m.specs && m.specs.trim()) ? m.specs : 'No specifications added.';
+      openModal('specsModal');
+    }
+
+    function openLightbox(photos, idx = 0) {
+      if (!photos || !photos.length) return;
+      lbPhotos = photos;
+      lbIndex = idx;
+      renderLightbox();
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function renderLightbox() {
+      document.getElementById('lbImg').src = lbPhotos[lbIndex];
+      document.getElementById('lbCounter').textContent = `${lbIndex + 1} / ${lbPhotos.length}`;
+    }
+    function stepLightbox(dir) {
+      if (!lbPhotos.length) return;
+      lbIndex = (lbIndex + dir + lbPhotos.length) % lbPhotos.length;
+      renderLightbox();
+    }
+    function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+    function handleLightboxBackdrop(e) { if (e.target.id === 'lightbox') closeLightbox(); }
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('lightbox').classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+      if (e.key === 'ArrowRight') stepLightbox(1);
+    });
+
+    function updateCargoNote(modelId) {
+      const sel = document.getElementById(`cargo_${modelId}`);
+      const note = document.getElementById(`cargoNote_${modelId}`);
+      if (!sel || !note) return;
+      if (sel.value.includes('Air Cargo')) {
+        note.textContent = '⚠️ Air Cargo තෝරන විට මිල වැඩිවේ (Sea Cargo මිල දක්වා ඇත).';
+        note.classList.add('warn');
+      } else {
+        note.textContent = 'Sea Cargo මිල පෙන්වයි (45–55 Days).';
+        note.classList.remove('warn');
+      }
+    }
+
+    function getSelectedCargo(model) {
+      if (model.status !== 'preorder') return 'Local Stock';
+      const sel = document.getElementById(`cargo_${model.id}`);
+      return sel ? sel.value : (model.cargo || 'Sea Cargo (45–55 Days)');
+    }
+
+    // Multi-vehicle Cart
+    function openCart() { renderCart(); document.getElementById('cartDrawer').classList.add('open'); }
+    function closeCart() { document.getElementById('cartDrawer').classList.remove('open'); }
+    function handleCartBackdrop(e) { if (e.target.id === 'cartDrawer') closeCart(); }
+
+    function addToCart(modelId) {
+      const models = load(KEYS.models, []);
+      const m = models.find(x => String(x.id) === String(modelId));
+      if (!m) return;
+
+      const cargo = getSelectedCargo(m);
+      const cart = load(KEYS.cart, []);
+      const existing = cart.find(item => String(item.id) === String(m.id) && item.cargo === cargo);
+      if (existing) {
+        existing.qty += 1;
+        existing.price = m.price;
+      } else {
+        cart.push({ id: m.id, name: m.name, price: m.price, status: m.status, cargo, qty: 1 });
+      }
+      save(KEYS.cart, cart);
+      updateCartBadge();
+      openCart();
+    }
+
+    function changeCartQty(idx, delta) {
+      const cart = load(KEYS.cart, []);
+      if (!cart[idx]) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      save(KEYS.cart, cart);
+      updateCartBadge();
+      renderCart();
+    }
+
+    function clearCart() {
+      save(KEYS.cart, []);
+      updateCartBadge();
+      renderCart();
+    }
+
+    function updateCartBadge() {
+      const total = load(KEYS.cart, []).reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('cartCount').textContent = total;
+    }
+
+    function renderCart() {
+      const cart = load(KEYS.cart, []);
+      const models = load(KEYS.models, []);
+      const el = document.getElementById('cartItems');
+      if (!cart.length) {
+        el.innerHTML = `<div class="empty">Your cart is empty. Add different RC models to send an order via WhatsApp.</div>`;
+        return;
+      }
+      el.innerHTML = cart.map((item, idx) => {
+        const m = models.find(x => String(x.id) === String(item.id));
+        const price = item.price || (m ? m.price : '');
+        const isPreorder = (item.status || m?.status) === 'preorder';
+        const isAir = String(item.cargo || '').includes('Air Cargo');
+        return `
+          <div class="cart-row">
+            <div>
+              <strong>${item.name}</strong>
+              <div style="font-size:0.82rem;color:var(--muted);">${item.qty} pcs • ${price}</div>
+              ${isPreorder ? `
+                <div style="font-size:0.78rem;color:${isAir ? 'var(--amber)' : 'var(--blue-2)'};">
+                  ${item.cargo}${isAir ? ' — මිල වැඩිවේ' : ''}
+                </div>
+              ` : ''}
+            </div>
+            <div class="qty-box">
+              <button class="btn secondary small" type="button" onclick="changeCartQty(${idx}, -1)">-</button>
+              <span>${item.qty}</span>
+              <button class="btn secondary small" type="button" onclick="changeCartQty(${idx}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function sendCartToWhatsApp() {
+      const cart = load(KEYS.cart, []);
+      if (!cart.length) return alert('Your cart is empty.');
+
+      const s = { ...DEFAULT_SETTINGS, ...load(KEYS.settings, {}) };
+      const waNum = normalizeWaNumber(s.wa);
+      const paySelect = document.getElementById('custPayMethod');
+      const payMethod = paySelect ? paySelect.value.replace(/^Payment:\s*/i, '') : 'WhatsApp / Cash';
+      const models = load(KEYS.models, []);
+
+      const lines = [
+        ...cart.map(item => {
+          const m = models.find(x => String(x.id) === String(item.id));
+          const price = item.price || (m ? m.price : 'N/A');
+          const qty = item.qty || 1;
+          const isPreorder = (item.status || m?.status) === 'preorder';
+          const cargo = item.cargo || (m?.cargo || 'Sea Cargo (45–55 Days)');
+          const cargoLine = isPreorder ? `\nCargo: ${cargo}` : '';
+          return `RC Name: ${item.name}\nQty: ${qty} pcs\nPrice: ${price}${cargoLine}`;
+        }),
+        `Payment Method: ${payMethod}`
+      ];
+
+      const url = `https://wa.me/${waNum}?text=${encodeURIComponent(lines.join('\n\n'))}`;
+      window.open(url, '_blank', 'noopener');
+    }
+
+    function renderSettings() {
+      const s = { ...DEFAULT_SETTINGS, ...load(KEYS.settings, {}) };
+      const waNum = normalizeWaNumber(s.wa);
+      const defaultMsg = encodeURIComponent("Hi RC Zone Lanka! 👋 I'm interested in purchasing this RC vehicle. Could you please provide more information?");
+      const waUrl = `https://wa.me/${waNum}?text=${defaultMsg}`;
+      document.getElementById('navWa').href = waUrl;
+      document.getElementById('floatWa').href = `https://wa.me/${waNum}`;      document.getElementById('headerLogo').src = s.logo || 'images/logo.png';
+      document.getElementById('heroLocation').textContent = s.location || 'Monaragala, Sri Lanka';
+      document.getElementById('headerLocation').textContent = `${s.location || 'Monaragala, Sri Lanka'} • Official RC Showcase`;
+      document.getElementById('footerLocation').textContent = `📍 ${s.location || 'Monaragala, Sri Lanka'} • WhatsApp: 0${waNum.slice(-9)}`;
+
+      const socialEl = document.getElementById('socialLinks');
+      const links = [
+        s.fb && `<a class="btn secondary small" href="${s.fb}" target="_blank" rel="noopener">Facebook</a>`,
+        s.tt && `<a class="btn secondary small" href="${s.tt}" target="_blank" rel="noopener">TikTok</a>`,
+        s.yt && `<a class="btn secondary small" href="${s.yt}" target="_blank" rel="noopener">YouTube</a>`
+      ].filter(Boolean);
+      socialEl.innerHTML = links.join('');
+    }
+
+    function renderCatalog() {
+      const models = load(KEYS.models, []);
+      const s = { ...DEFAULT_SETTINGS, ...load(KEYS.settings, {}) };
+      const waNum = normalizeWaNumber(s.wa);
+      const filtered = getSortedModels(models, activeFilter);
+
+      const grid = document.getElementById('catalogGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">No models in this view yet. Unlock Admin at the bottom to add your RC models.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((m) => {
+        const photos = m.photos && m.photos.length ? m.photos : ['images/logo.png'];
+        const activePhotoId = `photo_${m.id}`;
+        const isPreorder = m.status === 'preorder';
+        const defaultAir = String(m.cargo || '').includes('Air Cargo');
+        const cargoHtml = isPreorder ? `
+          <div class="cargo-box">
+            <select id="cargo_${m.id}" onchange="updateCargoNote('${m.id}')" style="padding:7px 10px;font-size:0.84rem;">
+              <option value="Sea Cargo (45–55 Days)" ${!defaultAir ? 'selected' : ''}>Sea Cargo (45–55 Days) — Listed Price</option>
+              <option value="Air Cargo (14 Days)" ${defaultAir ? 'selected' : ''}>Air Cargo (14 Days) — Price Increases</option>
+            </select>
+            <div id="cargoNote_${m.id}" class="cargo-note ${defaultAir ? 'warn' : ''}">
+              ${defaultAir ? '⚠️ Air Cargo තෝරන විට මිල වැඩිවේ (Sea Cargo මිල දක්වා ඇත).' : 'Sea Cargo මිල පෙන්වයි (45–55 Days).'}
+            </div>
+          </div>
+        ` : '';
+
+        const msg = encodeURIComponent(
+          [
+            `RC Name: ${m.name}`,
+            `Qty: 1 pcs`,
+            `Price: ${m.price}`,
+            ...(isPreorder ? [`Cargo: ${m.cargo || 'Sea Cargo (45–55 Days)'}`] : [])
+          ].join('\n')
+        );
+
+        return `
+          <article class="card" id="model-${m.id}">
+            <div class="card-gallery">
+              <span class="badge ${isPreorder ? 'preorder' : 'stock'}">
+                ${isPreorder ? 'PRE-ORDER' : 'IN STOCK'}
+              </span>
+              <img id="${activePhotoId}" class="main-photo" src="${photos[0]}" alt="${m.name}"
+                   onclick='openLightbox(${JSON.stringify(photos)}, 0)' />
+              <span class="photo-count">${photos.length} photos</span>
+            </div>
+            ${photos.length > 1 ? `
+              <div class="thumbs">
+                ${photos.map((p, i) => `
+                  <img src="${p}" class="${i === 0 ? 'active' : ''}"
+                       onclick="switchCardPhoto('${activePhotoId}', this, ${JSON.stringify(m.id)}, ${i})" />
+                `).join('')}
+              </div>
+            ` : ''}
+            <div class="card-body">
+              <div class="card-cat">${m.category} • ${m.cargo || 'Local Stock'}</div>
+              <div class="card-title">${m.name}</div>
+              <div class="price">${m.price}</div>
+              ${cargoHtml}
+              <div class="card-actions">
+                <button class="btn" type="button" onclick='addToCart(${JSON.stringify(m.id)})'>Add to Cart</button>
+                <a class="btn wa" href="https://wa.me/${waNum}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>
+                <button class="btn secondary" type="button" onclick='openLightbox(${JSON.stringify(photos)}, 0)'>Photos</button>
+                <button class="btn secondary" type="button" onclick='openSpecs(${JSON.stringify(m.id)})'>Specs</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function switchCardPhoto(imgId, thumbEl, modelId, photoIdx) {
+      const models = load(KEYS.models, []);
+      const model = models.find(x => String(x.id) === String(modelId));
+      const photos = model?.photos || [];
+      if (!photos[photoIdx]) return;
+      const mainImg = document.getElementById(imgId);
+      mainImg.src = photos[photoIdx];
+      mainImg.onclick = () => openLightbox(photos, photoIdx);
+      thumbEl.parentElement.querySelectorAll('img').forEach(el => el.classList.remove('active'));
+      thumbEl.classList.add('active');
+    }
+
+    function renderReviews() {
+      const reviews = load(KEYS.reviews, []);
+      const el = document.getElementById('feedbackList');
+      if (!reviews.length) {
+        el.innerHTML = `<div class="empty" style="grid-column:1/-1;">No customer feedback yet.</div>`;
+        return;
+      }
+      el.innerHTML = reviews.map(r => `
+        <div class="review-card">
+          <div style="display:flex;justify-content:space-between;gap:8px;">
+            <strong>${r.name}</strong>
+            <span style="color:var(--amber);">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+          </div>
+          <p style="color:var(--muted);font-size:0.9rem;">${r.text}</p>
+          ${r.photos && r.photos.length ? `
+            <div class="review-photos">
+              ${r.photos.map((p, i) => `<img src="${p}" onclick='openLightbox(${JSON.stringify(r.photos)}, ${i})' />`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('filterChips').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === btn));
+      renderCatalog();
+    });
+
+    document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const files = Array.from(document.getElementById('revPhotos').files || []);
+      const photos = await Promise.all(files.map(f => compressImage(f, 750, 0.7)));
+      const reviews = load(KEYS.reviews, []);
+      reviews.unshift({
+        id: Date.now(),
+        name: document.getElementById('revName').value.trim(),
+        rating: Number(document.getElementById('revRating').value),
+        text: document.getElementById('revText').value.trim(),
+        photos
+      });
+      save(KEYS.reviews, reviews);
+      e.target.reset();
+      renderReviews();
+    });
+
+    // Admin lock & dashboard
+    document.getElementById('adminLockBtn').addEventListener('click', () => {
+      document.getElementById('pinInput').value = '';
+      openModal('pinModal');
+    });
+    document.getElementById('pinSubmitBtn').addEventListener('click', () => {
+      const s = { ...DEFAULT_SETTINGS, ...load(KEYS.settings, {}) };
+      if (document.getElementById('pinInput').value === s.pin) {
+        closeModal('pinModal');
+        populateSettingsForm();
+        renderAdminModels();
+        openModal('adminModal');
+      } else {
+        alert('Wrong PIN');
+      }
+    });
+
+    document.getElementById('mPhotos').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      const compressed = await Promise.all(files.map(f => compressImage(f, 850, 0.72)));
+      draftPhotos = [...draftPhotos, ...compressed];
+      renderDraftPreview();
+    });
+
+    function renderDraftPreview() {
+      document.getElementById('mPhotoPreview').innerHTML = draftPhotos.map((p, i) => `
+        <div style="position:relative;">
+          <img src="${p}" onclick='openLightbox(${JSON.stringify(draftPhotos)}, ${i})' />
+          <button type="button" class="btn danger small" style="position:absolute;top:2px;right:2px;padding:1px 5px;"
+                  onclick="draftPhotos.splice(${i},1);renderDraftPreview();">×</button>
+        </div>
+      `).join('');
+    }
+
+    function resetModelForm() {
+      document.getElementById('modelForm').reset();
+      document.getElementById('editModelId').value = '';
+      draftPhotos = [];
+      renderDraftPreview();
+    }
+
+    document.getElementById('modelForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const models = load(KEYS.models, []);
+      const editId = document.getElementById('editModelId').value;
+      const entry = {
+        id: editId ? Number(editId) : Date.now(),
+        name: document.getElementById('mName').value.trim(),
+        price: document.getElementById('mPrice').value.trim(),
+        status: document.getElementById('mStatus').value,
+        category: document.getElementById('mCategory').value,
+        cargo: document.getElementById('mCargo').value,
+        specs: document.getElementById('mSpecs').value.trim(),
+        photos: [...draftPhotos]
+      };
+      if (editId) {
+        const idx = models.findIndex(m => m.id === Number(editId));
+        if (idx > -1) models[idx] = entry;
+      } else {
+        models.unshift(entry);
+      }
+      save(KEYS.models, models);
+      resetModelForm();
+      renderCatalog();
+      renderAdminModels();
+    });
+
+    function renderAdminModels() {
+      const models = load(KEYS.models, []);
+      document.getElementById('adminModelList').innerHTML = models.map(m => `
+        <div class="review-card">
+          <strong>${m.name}</strong>
+          <span style="color:var(--muted);font-size:0.82rem;">${m.price} • ${(m.photos || []).length} photos</span>
+          <div class="card-actions">
+            <button class="btn secondary small" type="button" onclick="editModel(${m.id})">Edit</button>
+            <button class="btn danger small" type="button" onclick="deleteModel(${m.id})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function editModel(id) {
+      const m = load(KEYS.models, []).find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('editModelId').value = m.id;
+      document.getElementById('mName').value = m.name;
+      document.getElementById('mPrice').value = m.price;
+      document.getElementById('mStatus').value = m.status;
+      document.getElementById('mCategory').value = m.category;
+      document.getElementById('mCargo').value = m.cargo || 'Local Stock';
+      document.getElementById('mSpecs').value = m.specs || '';
+      draftPhotos = [...(m.photos || [])];
+      renderDraftPreview();
+    }
+
+    function deleteModel(id) {
+      const next = load(KEYS.models, []).filter(x => x.id !== id);
+      save(KEYS.models, next);
+      renderCatalog();
+      renderAdminModels();
+    }
+
+    function populateSettingsForm() {
+      const s = { ...DEFAULT_SETTINGS, ...load(KEYS.settings, {}) };
+      document.getElementById('sLocation').value = s.location || 'Monaragala, Sri Lanka';
+      document.getElementById('sWa').value = s.wa;
+      document.getElementById('sFb').value = s.fb;
+      document.getElementById('sTt').value = s.tt;
+      document.getElementById('sYt').value = s.yt;
+      document.getElementById('sPin').value = s.pin;
+    }
+
+    async function saveSettings() {
+      const prev = { ...DEFAULT_SETTINGS, ...load(KEYS.settings, {}) };
+      const logoFile = document.getElementById('sLogo').files[0];
+      const logo = logoFile ? await compressImage(logoFile, 300, 0.85) : prev.logo;
+      const next = {
+        location: document.getElementById('sLocation').value.trim() || prev.location,
+        wa: normalizeWaNumber(document.getElementById('sWa').value.trim() || prev.wa),
+        fb: document.getElementById('sFb').value.trim(),
+        tt: document.getElementById('sTt').value.trim(),
+        yt: document.getElementById('sYt').value.trim(),
+        pin: document.getElementById('sPin').value.trim() || prev.pin,
+        logo
+      };
+      save(KEYS.settings, next);
+      renderSettings();
+      renderCatalog();
+      alert('Settings saved.');
+    }
+
+    function exportBackup() {
+      const data = {
+        models: load(KEYS.models, []),
+        reviews: load(KEYS.reviews, []),
+        settings: load(KEYS.settings, DEFAULT_SETTINGS)
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'rc-zone-lanka-backup.json';
+      a.click();
+    }
+
+    function clearAllStorage() {
+      if (!confirm('Delete all models, reviews, and settings?')) return;
+      localStorage.removeItem(KEYS.models);
+      localStorage.removeItem(KEYS.reviews);
+      localStorage.removeItem(KEYS.settings);
+      localStorage.removeItem(KEYS.cart);
+      updateCartBadge();
+      renderSettings();
+      renderCatalog();
+      renderReviews();
+      renderAdminModels();
+    }
+
+    updateCartBadge();
+    renderSettings();
+    renderCatalog();
+    renderReviews();
+  </script>
+</body>
+</html>

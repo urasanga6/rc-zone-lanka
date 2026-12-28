@@ -1113,7 +1113,7 @@ if (homeSearch) {
     const notFoundBox = ensureNotFoundBox();
     const container = document.querySelector('#catalog, #catalogGrid, #modelsGrid, [id*="catalog"]') || document.body;
 
-    const rawCards = Array.from(container.querySelectorAll('article, .card, .model-card, [class*="card"], > div > div'))
+    const rawCards = Array.from(container.querySelectorAll('article, .card, .model-card, [class*="card"]'))
       .filter((el) => el.id !== 'searchNotFoundBox' && el.querySelector('img') && el.textContent.trim().length > 10);
 
     const cards = rawCards.filter((el) => !rawCards.some((other) => other !== el && el.contains(other)));

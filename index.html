@@ -1090,13 +1090,13 @@ const load = (k, fallback) => {
   const input = document.getElementById('homeSearch');
   if (!input) return;
 
-  const norm = (s) => (s || '').toLowerCase().replace(/[\s\-_/]+/g, '');
+  const norm = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
   const getNotFoundBox = () => {
     let box = document.getElementById('searchNotFoundBox');
     if (box) return box;
 
-    const catalogHeading =
+    const anchor =
       document.querySelector('#catalog, #catalogGrid, #modelsGrid, [id*="catalog"]') ||
       document.querySelector('main') ||
       document.body;
@@ -1104,28 +1104,37 @@ const load = (k, fallback) => {
     box = document.createElement('div');
     box.id = 'searchNotFoundBox';
     box.style.cssText =
-      'display:none;margin:16px 0;padding:18px 20px;border-radius:14px;background:rgba(0,136,255,0.16);border:1px solid rgba(0,136,255,0.5);color:#eef6ff;line-height:1.65;z-index:5;';
+      'display:none;grid-column:1/-1;width:100%;margin:16px 0;padding:18px 20px;border-radius:14px;background:rgba(0,136,255,0.16);border:1px solid rgba(0,136,255,0.5);color:#eef6ff;line-height:1.65;z-index:5;';
     box.innerHTML = `
       <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Can't find what you're looking for?</div>
       <div style="font-size:14px;color:#cfe2f7;">Not listed in our catalogue? No problem! We can import any RC model you need at the best prices in Sri Lanka.</div>
       <div style="font-size:14px;font-weight:600;color:#66b8ff;margin-top:8px;">RC ZONE LANKA – Your RC, Our Priority! 🚙🔥</div>
     `;
-    catalogHeading.parentNode.insertBefore(box, catalogHeading);
+    anchor.parentNode.insertBefore(box, anchor);
     return box;
   };
 
   const getCards = () => {
-    const all = Array.from(
-      document.querySelectorAll('article, .card, .model-card, .product-card, [data-model], [class*="card"], [class*="product"], [class*="model"]')
-    ).filter((el) => {
-      if (el.id === 'searchNotFoundBox' || el.closest('#searchNotFoundBox')) return false;
-      if (el.contains(input)) return false;
-      const text = (el.textContent || '').trim();
-      return Boolean(el.querySelector('img')) && text.length > 3;
-    });
+    const productCards = Array.from(document.querySelectorAll('article.card')).filter(
+      (el) => !el.closest('#searchNotFoundBox') && !el.contains(input)
+    );
+    if (productCards.length) return productCards;
 
-    // Nested duplicate wrappers ඉවත් කරලා leaf cards විතරක් ගන්න
-    return all.filter((el) => !all.some((other) => other !== el && el.contains(other)));
+    return Array.from(document.querySelectorAll('.card')).filter(
+      (el) =>
+        !el.classList.contains('review-card') &&
+        !el.closest('.review-card') &&
+        !el.closest('#searchNotFoundBox') &&
+        !el.contains(input) &&
+        Boolean(el.querySelector('img'))
+    );
+  };
+
+  const getCardText = (card) => {
+    const attrs = Array.from(card.querySelectorAll('[alt], [title], [data-model], [data-name]'))
+      .map((n) => [n.alt, n.title, n.dataset?.model, n.dataset?.name].filter(Boolean).join(' '))
+      .join(' ');
+    return `${card.innerText || ''} ${card.textContent || ''} ${attrs}`.toLowerCase();
   };
 
   const setVisible = (el, show) => {
@@ -1135,8 +1144,8 @@ const load = (k, fallback) => {
 
   const resetCatalog = () => {
     const box = document.getElementById('searchNotFoundBox');
-    getCards().forEach((card) => setVisible(card, true));
-    if (box) box.style.setProperty('display', 'none', 'important');
+    getCards().forEach((c) => setVisible(c, true));
+    if (box) setVisible(box, false);
   };
 
   const runHomeSearch = (shouldScroll = false) => {
@@ -1152,21 +1161,14 @@ const load = (k, fallback) => {
       return;
     }
 
-    // Cards හඳුනාගන්න බැරි වුණොත් page එකේ text match වෙනවද බලන්න
-    if (!cards.length) {
-      const pageHasIt = norm(document.body.innerText || '').includes(qNorm);
-      setVisible(box, !pageHasIt);
-      return;
-    }
-
     let matches = 0;
     let firstMatch = null;
 
     cards.forEach((card) => {
-      const text = (card.innerText || card.textContent || '').toLowerCase();
-      const ok = text.includes(rawQ) || (qNorm && norm(text).includes(qNorm));
-      setVisible(card, ok);
-      if (ok) {
+      const text = getCardText(card);
+      const isMatch = text.includes(rawQ) || (qNorm && norm(text).includes(qNorm));
+      setVisible(card, isMatch);
+      if (isMatch) {
         matches += 1;
         if (!firstMatch) firstMatch = card;
       }

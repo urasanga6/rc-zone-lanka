@@ -852,54 +852,113 @@ const load = (k, fallback) => {
       thumbEl.parentElement.querySelectorAll('img').forEach(el => el.classList.remove('active'));
       thumbEl.classList.add('active');
     }
+const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbwjTEOXdhbJfhtxFIF8bDz0l--Z6EmrafMdKO1XsA5dLtZj160VJwlQm_T7CQFMybM/exec';
 
-    function renderReviews() {
-      const reviews = load(KEYS.reviews, []);
-      const el = document.getElementById('feedbackList');
-      if (!reviews.length) {
-        el.innerHTML = `<div class="empty" style="grid-column:1/-1;">No customer feedback yet.</div>`;
-        return;
-      }
-      el.innerHTML = reviews.map(r => `
-        <div class="review-card">
-          <div style="display:flex;justify-content:space-between;gap:8px;">
-            <strong>${r.name}</strong>
-            <span style="color:var(--amber);">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
-          </div>
-          <p style="color:var(--muted);font-size:0.9rem;">${r.text}</p>
-          ${r.photos && r.photos.length ? `
-            <div class="review-photos">
-              ${r.photos.map((p, i) => `<img src="${p}" onclick='openLightbox(${JSON.stringify(r.photos)}, ${i})' />`).join('')}
-            </div>
-          ` : ''}
-        </div>
-      `).join('');
+function normalizeSheetReviews(raw) {
+  const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.feedbacks) ? raw.feedbacks : []);
+  return list.map((r, idx) => {
+    const rating = Math.min(5, Math.max(1, Number(r.rating) || 5));
+    let photos = [];
+    if (Array.isArray(r.photos)) {
+      photos = r.photos.filter(Boolean);
+    } else if (typeof r.photoUrl === 'string' && r.photoUrl.trim()) {
+      photos = r.photoUrl.split(',').map(s => s.trim()).filter(Boolean);
     }
+    return {
+      id: r.id || r.timestamp || idx,
+      name: r.name || 'Customer',
+      rating,
+      text: r.text || r.comment || '',
+      photos
+    };
+  });
+}
 
-    document.getElementById('filterChips').addEventListener('click', (e) => {
-      const btn = e.target.closest('.chip');
-      if (!btn) return;
-      activeFilter = btn.dataset.filter;
-      document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === btn));
-      renderCatalog();
-    });
+async function fetchSheetReviews() {
+ if (!FEEDBACK_API_URL || !FEEDBACK_API_URL.startsWith('http')) {
+    return load(KEYS.reviews, []);
+  }
+  try {
+    const res = await fetch(FEEDBACK_API_URL, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const normalized = normalizeSheetReviews(data);
+    save(KEYS.reviews, normalized);
+    return normalized;
+  } catch (err) {
+    console.warn('Sheet feedback fetch failed, using cache:', err);
+    return load(KEYS.reviews, []);
+  }
+}
 
-    document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const files = Array.from(document.getElementById('revPhotos').files || []);
-      const photos = await Promise.all(files.map(f => compressImage(f, 750, 0.7)));
-      const reviews = load(KEYS.reviews, []);
-      reviews.unshift({
-        id: Date.now(),
-        name: document.getElementById('revName').value.trim(),
-        rating: Number(document.getElementById('revRating').value),
-        text: document.getElementById('revText').value.trim(),
-        photos
+async function renderReviews(fromSheet = true) {
+  const el = document.getElementById('feedbackList');
+  const reviews = fromSheet ? await fetchSheetReviews() : load(KEYS.reviews, []);
+  if (!reviews.length) {
+    el.innerHTML = `<div class="empty" style="grid-column:1/-1;">No customer feedback yet.</div>`;
+    return;
+  }
+  el.innerHTML = reviews.map(r => `
+    <div class="review-card">
+      <div style="display:flex;justify-content:space-between;gap:8px;">
+        <strong>${r.name}</strong>
+        <span style="color:var(--amber);">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+      </div>
+      <p style="color:var(--muted);font-size:0.9rem;">${r.text}</p>
+      ${r.photos && r.photos.length ? `
+        <div class="review-photos">
+          ${r.photos.map((p, i) => `<img src="${p}" onclick='openLightbox(${JSON.stringify(r.photos)}, ${i})' />`).join('')}
+        </div>
+      ` : ''}
+    </div>
+  `).join('');
+}
+
+document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  const name = document.getElementById('revName').value.trim();
+  const rating = Number(document.getElementById('revRating').value);
+  const text = document.getElementById('revText').value.trim();
+  const files = Array.from(document.getElementById('revPhotos').files || []);
+  const photos = await Promise.all(files.map(f => compressImage(f, 750, 0.7)));
+
+  const payload = {
+    timestamp: new Date().toISOString(),
+    name,
+    rating,
+    comment: text,
+    photoUrl: photos[0] || ''
+  };
+
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+  }
+
+  try {
+   if (FEEDBACK_API_URL && FEEDBACK_API_URL.startsWith('http')) {
+      await fetch(FEEDBACK_API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
       });
-      save(KEYS.reviews, reviews);
-      e.target.reset();
-      renderReviews();
-    });
+    }
+    const reviews = load(KEYS.reviews, []);
+    reviews.unshift({ id: Date.now(), name, rating, text, photos });
+    save(KEYS.reviews, reviews);
+    e.target.reset();
+    renderReviews(false);
+    setTimeout(() => renderReviews(true), 1200);
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Feedback';
+    }
+  }
+});
+  
 
     // Admin lock & dashboard
     document.getElementById('adminLockBtn').addEventListener('click', () => {

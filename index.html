@@ -1070,7 +1070,10 @@ const load = (k, fallback) => {
     renderAdminModels();
   }
 })();
-   
+  document.querySelectorAll('img:not(#headerLogo)').forEach((img) => {
+  if (!img.hasAttribute('loading')) img.loading = 'lazy';
+  img.decoding = 'async';
+});
   </script>
 </body>
 </html>

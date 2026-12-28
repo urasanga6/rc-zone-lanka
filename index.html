@@ -1086,50 +1086,47 @@ const load = (k, fallback) => {
   if (!img.hasAttribute('loading')) img.loading = 'lazy';
   img.decoding = 'async';
 });
- (() => {
+(() => {
   const input = document.getElementById('homeSearch');
   if (!input) return;
+
+  const norm = (s) => (s || '').toLowerCase().replace(/[\s\-_/]+/g, '');
+
+  const getCatalogRoot = () =>
+    document.querySelector('#catalog, #catalogGrid, #modelsGrid, [id*="catalog"]') ||
+    document.querySelector('main') ||
+    document.body;
 
   const getNotFoundBox = () => {
     let box = document.getElementById('searchNotFoundBox');
     if (box) return box;
 
-    const catalog =
-      document.querySelector('#catalog, #catalogGrid, #modelsGrid, [id*="catalog"]') ||
-      document.querySelector('main') ||
-      document.body;
-
+    const root = getCatalogRoot();
     box = document.createElement('div');
     box.id = 'searchNotFoundBox';
     box.style.cssText =
-      'display:none;margin:18px 0;padding:18px 20px;border-radius:14px;background:rgba(0,136,255,0.14);border:1px solid rgba(0,136,255,0.45);color:#eef6ff;line-height:1.65;';
+      'display:none;grid-column:1/-1;width:100%;margin:16px 0;padding:18px 20px;border-radius:14px;background:rgba(0,136,255,0.16);border:1px solid rgba(0,136,255,0.5);color:#eef6ff;line-height:1.65;z-index:5;';
     box.innerHTML = `
       <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Can't find what you're looking for?</div>
       <div style="font-size:14px;color:#cfe2f7;">Not listed in our catalogue? No problem! We can import any RC model you need at the best prices in Sri Lanka.</div>
       <div style="font-size:14px;font-weight:600;color:#66b8ff;margin-top:8px;">RC ZONE LANKA – Your RC, Our Priority! 🚙🔥</div>
     `;
-
-    // Catalog එකේ මුලින්ම (ඉහළින්ම) තියන්න — යටටම නොයන්න
-    catalog.prepend(box);
+    root.parentNode.insertBefore(box, root);
     return box;
   };
 
-  const getCatalogCards = () => {
-    const root =
-      document.querySelector('#catalog, #catalogGrid, #modelsGrid, [id*="catalog"]') || document.body;
-
-    const candidates = Array.from(
+  const getCards = () => {
+    const root = getCatalogRoot();
+    const raw = Array.from(
       root.querySelectorAll('article, .card, .model-card, .product-card, [data-model], [class*="card"], [class*="item"], [class*="model"]')
     ).filter((el) => {
       if (el.id === 'searchNotFoundBox' || el.closest('#searchNotFoundBox')) return false;
       if (el.contains(input)) return false;
-      return Boolean(el.querySelector('img')) && (el.innerText || '').trim().length > 10;
+      return Boolean(el.querySelector('img')) && (el.innerText || '').trim().length > 8;
     });
 
-    const unique = candidates.filter(
-      (el) => !candidates.some((other) => other !== el && el.contains(other))
-    );
-    if (unique.length) return unique;
+    const cards = raw.filter((el) => !raw.some((other) => other !== el && el.contains(other)));
+    if (cards.length) return cards;
 
     const grid = root.querySelector('[class*="grid"], [class*="catalog"]') || root;
     return Array.from(grid.children).filter(
@@ -1137,23 +1134,47 @@ const load = (k, fallback) => {
     );
   };
 
+  const setCardVisible = (card, visible) => {
+    if (visible) {
+      card.style.removeProperty('display');
+    } else {
+      card.style.setProperty('display', 'none', 'important');
+    }
+  };
+
+  const syncEmptySections = (cards) => {
+    const root = getCatalogRoot();
+    const sections = Array.from(root.querySelectorAll('section, [class*="section"], [class*="group"], [class*="row"]'));
+    sections.reverse().forEach((sec) => {
+      if (sec.contains(input) || sec.contains(document.getElementById('searchNotFoundBox'))) return;
+      const secCards = cards.filter((c) => sec.contains(c));
+      if (!secCards.length) return;
+      const anyVisible = secCards.some((c) => c.style.display !== 'none');
+      if (anyVisible) {
+        sec.style.removeProperty('display');
+      } else {
+        sec.style.setProperty('display', 'none', 'important');
+      }
+    });
+  };
+
   const resetCatalog = () => {
     const box = document.getElementById('searchNotFoundBox');
-    getCatalogCards().forEach((card) => {
-      card.style.display = '';
-    });
-    if (box) box.style.display = 'none';
+    const cards = getCards();
+    cards.forEach((c) => setCardVisible(c, true));
+    syncEmptySections(cards);
+    if (box) box.style.setProperty('display', 'none', 'important');
   };
 
   const runHomeSearch = (shouldScroll = false) => {
-    // Search button එකෙන් හෝ Enter වලින් විතරක් filter කරන්න
     if (!shouldScroll) return;
 
-    const q = input.value.trim().toLowerCase();
+    const rawQ = input.value.trim().toLowerCase();
+    const qNorm = norm(rawQ);
     const box = getNotFoundBox();
-    const cards = getCatalogCards();
+    const cards = getCards();
 
-    if (!q) {
+    if (!rawQ) {
       resetCatalog();
       return;
     }
@@ -1163,31 +1184,29 @@ const load = (k, fallback) => {
 
     cards.forEach((card) => {
       const text = (card.innerText || card.textContent || '').toLowerCase();
-      const isMatch = text.includes(q);
-      card.style.display = isMatch ? '' : 'none';
+      const isMatch = text.includes(rawQ) || (qNorm && norm(text).includes(qNorm));
+      setCardVisible(card, isMatch);
       if (isMatch) {
         matches += 1;
         if (!firstMatch) firstMatch = card;
       }
     });
 
+    syncEmptySections(cards);
+
     if (matches === 0) {
-      box.style.display = 'block';
-      // යටටම scroll නොකර catalog එකේ ඉහළට (box එකට) විතරක් මෘදුව ගේන්න
-      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      box.style.setProperty('display', 'block', 'important');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } else {
-      box.style.display = 'none';
+      box.style.setProperty('display', 'none', 'important');
       firstMatch?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   };
 
   window.runHomeSearch = runHomeSearch;
 
-  // Input එක හිස් කළොත් විතරක් catalog එක normal කරන්න (type කරද්දී scroll/filter නෑ)
   input.addEventListener('input', () => {
-    if (!input.value.trim()) {
-      resetCatalog();
-    }
+    if (!input.value.trim()) resetCatalog();
   });
 
   input.addEventListener('keydown', (e) => {

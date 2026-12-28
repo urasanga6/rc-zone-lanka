@@ -282,10 +282,7 @@
 <div style="margin: 12px 0 18px; display: flex; gap: 8px; max-width: 520px;">
   <input id="homeSearch" type="search" placeholder="Search RC model (e.g. MN82, Wrangler, ZP1006)..."
     style="flex: 1; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(0, 136, 255, 0.35); background: #0e1624; color: #eef6ff; outline: none; font-size: 14px;" />
-  <button type="button" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})"
-    style="padding: 10px 16px; border-radius: 10px; border: none; background: #0088ff; color: #fff; font-weight: 600; cursor: pointer;">
-    Search
-  </button>
+<button type="button" onclick="window.runHomeSearch && window.runHomeSearch(true)" style="padding: 10px 16px; border-radius: 10px; border: none; background: #0088ff; color: #fff; font-weight: 600; cursor: pointer;">Search</button> 
 </div>
       <div class="badges-row">
         <div class="info-pill highlight">📍 Location: <span id="heroLocation">Monaragala, Sri Lanka</span></div>
@@ -1089,16 +1086,71 @@ const load = (k, fallback) => {
   if (!img.hasAttribute('loading')) img.loading = 'lazy';
   img.decoding = 'async';
 });
-    const homeSearch = document.getElementById('homeSearch');
+  const homeSearch = document.getElementById('homeSearch');
+
 if (homeSearch) {
-  homeSearch.addEventListener('input', (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    const cards = document.querySelectorAll('#catalog .card, #catalog [class*="card"], #catalog > div > div');
+  let scrollTimer;
+
+  const ensureNotFoundBox = () => {
+    let box = document.getElementById('searchNotFoundBox');
+    if (box) return box;
+
+    const container = document.querySelector('#catalog, #catalogGrid, #modelsGrid, [id*="catalog"], main') || document.body;
+    box = document.createElement('div');
+    box.id = 'searchNotFoundBox';
+    box.style.cssText = 'display:none;margin:18px 0;padding:18px 20px;border-radius:14px;background:rgba(0,136,255,0.12);border:1px solid rgba(0,136,255,0.35);color:#eef6ff;line-height:1.65;';
+    box.innerHTML = `
+      <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Can't find what you're looking for?</div>
+      <div style="font-size:14px;color:#cfe2f7;">Not listed in our catalogue? No problem! We can import any RC model you need at the best prices in Sri Lanka.</div>
+      <div style="font-size:14px;font-weight:600;color:#66b8ff;margin-top:8px;">RC ZONE LANKA – Your RC, Our Priority! 🚙🔥</div>
+    `;
+    container.appendChild(box);
+    return box;
+  };
+
+  const runHomeSearch = (shouldScroll = false) => {
+    const q = homeSearch.value.trim().toLowerCase();
+    const notFoundBox = ensureNotFoundBox();
+    const container = document.querySelector('#catalog, #catalogGrid, #modelsGrid, [id*="catalog"]') || document.body;
+
+    const rawCards = Array.from(container.querySelectorAll('article, .card, .model-card, [class*="card"], > div > div'))
+      .filter((el) => el.id !== 'searchNotFoundBox' && el.querySelector('img') && el.textContent.trim().length > 10);
+
+    const cards = rawCards.filter((el) => !rawCards.some((other) => other !== el && el.contains(other)));
+
+    let matchCount = 0;
+    let firstMatch = null;
+
     cards.forEach((card) => {
-      if (!card.querySelector('img')) return;
-      const match = card.textContent.toLowerCase().includes(q);
-      card.style.display = match ? '' : 'none';
+      const isMatch = !q || card.textContent.toLowerCase().includes(q);
+      card.style.display = isMatch ? '' : 'none';
+      if (isMatch) {
+        matchCount += 1;
+        if (!firstMatch) firstMatch = card;
+      }
     });
+
+    notFoundBox.style.display = (q && matchCount === 0) ? 'block' : 'none';
+
+    if (shouldScroll && q) {
+      const target = firstMatch || notFoundBox;
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
+  window.runHomeSearch = runHomeSearch;
+
+  homeSearch.addEventListener('input', () => {
+    runHomeSearch(false);
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => runHomeSearch(true), 500);
+  });
+
+  homeSearch.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      runHomeSearch(true);
+    }
   });
 }
   </script>

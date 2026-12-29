@@ -1255,6 +1255,97 @@ document.getElementById('feedbackForm').addEventListener('submit', async (e) => 
     }
   });
 })();
+    (() => {
+  const norm = (v) => String(v || '').toLowerCase().replace(/[\s_-]+/g, ' ').trim();
+
+  function pickCatalogArray() {
+    for (const key of ['PRODUCTS', 'CATALOG', 'ITEMS', 'allProducts', 'products', 'items', 'catalog']) {
+      if (Array.isArray(window[key])) return window[key];
+      try {
+        const val = eval(key);
+        if (Array.isArray(val)) return val;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function pickRenderFn() {
+    for (const name of ['renderCatalog', 'renderProducts', 'renderGrid', 'drawCatalog', 'render']) {
+      if (typeof window[name] === 'function') return window[name];
+      try {
+        const fn = eval(name);
+        if (typeof fn === 'function') return fn;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function matchFilter(item, filterKey) {
+    const key = norm(filterKey);
+    if (!key || key === 'all') return true;
+
+    const status = norm(item.status || item.state || item.availability);
+    const category = norm(item.category || item.type || item.group);
+    const cargo = norm(item.cargo);
+
+    if (key === 'stock' || key === 'in stock') {
+      return status === 'stock' || status === 'in stock' || cargo === 'local stock';
+    }
+    if (key === 'preorder' || key === 'pre order') {
+      return status === 'preorder' || status === 'pre order';
+    }
+    if (key === 'crawler') return category.includes('crawler');
+    if (key === 'high speed' || key === 'hight speed') {
+      return category.includes('high speed') || category.includes('hight speed');
+    }
+    if (key === 'parts') return category.includes('parts') || category.includes('part');
+
+    return status === key || category === key;
+  }
+
+  const chipsWrap = document.getElementById('filterChips');
+  if (!chipsWrap) return;
+
+  chipsWrap.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-filter], .chip[data-filter]');
+    if (!btn) return;
+    e.preventDefault();
+
+    chipsWrap.querySelectorAll('.chip').forEach((el) => el.classList.remove('active'));
+    btn.classList.add('active');
+
+    const filterKey = btn.dataset.filter || btn.textContent;
+    const list = pickCatalogArray();
+    const renderFn = pickRenderFn();
+
+    if (list && renderFn) {
+      const filtered = list.filter((item) => matchFilter(item, filterKey));
+      renderFn(filtered);
+      return;
+    }
+
+    // Fallback: existing render function එක නැත්නම් DOM cards hide/show කරනවා
+    const grid = document.getElementById('catalogGrid');
+    if (!grid) return;
+    const cards = Array.from(grid.children);
+    cards.forEach((card) => {
+      const st = norm(card.dataset.status);
+      const cat = norm(card.dataset.category);
+      const txt = norm(card.textContent);
+      const key = norm(filterKey);
+
+      const show =
+        !key || key === 'all' ||
+        ((key === 'stock' || key === 'in stock') && (st.includes('stock') || txt.includes('in stock'))) ||
+        ((key === 'preorder' || key === 'pre order') && (st.includes('preorder') || txt.includes('pre order'))) ||
+        (key === 'crawler' && (cat.includes('crawler') || txt.includes('crawler'))) ||
+        ((key === 'high speed' || key === 'hight speed') && (cat.includes('high speed') || txt.includes('high speed'))) ||
+        (key === 'parts' && (cat.includes('parts') || txt.includes('parts')));
+
+      card.style.display = show ? '' : 'none';
+    });
+  }, true);
+})();
   </script>
 </body>
 </html>

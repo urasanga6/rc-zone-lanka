@@ -1357,5 +1357,41 @@ document.getElementById('feedbackForm').addEventListener('submit', async (e) => 
   }, true);
 })();
   </script>
+  <script>
+(function () {
+  function isPartsChipActive() {
+    const activeChip = document.querySelector('.chip.active');
+    return activeChip ? activeChip.textContent.trim().toLowerCase() === 'parts' : false;
+  }
+
+  function syncPartsVisibility() {
+    const showParts = isPartsChipActive();
+    const candidates = document.querySelectorAll(
+      '[data-category], .card, .product-card, .item-card, .grid > div, #grid > div, #products > div'
+    );
+
+    candidates.forEach((el) => {
+      if (el.closest('.chip, .filters, nav, header, modal, .modal')) return;
+      const cat = (el.dataset.category || '').trim().toLowerCase();
+      const hasPartsBadge = /\bparts\s*[•·|-]/i.test(el.textContent || '');
+      if (cat === 'parts' || hasPartsBadge) {
+        el.style.display = showParts ? '' : 'none';
+      }
+    });
+  }
+
+  const observer = new MutationObserver(() => syncPartsVisibility());
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.chip')) {
+      setTimeout(syncPartsVisibility, 0);
+    }
+  });
+
+  window.addEventListener('DOMContentLoaded', syncPartsVisibility);
+  syncPartsVisibility();
+})();
+</script>
 </body>
 </html>

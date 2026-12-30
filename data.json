@@ -418,20 +418,20 @@
                                   ]
                    
                    },
-        {
-  "id": 17,
-  "name": "88mm tires",
-  "price": "LKR 4,000",
-  "status": "stock",
-  "category": "Parts",
-  "cargo": "Local Stock",
-  "specs": "Tires OD88MM 4PCS for 1/12 Crawler Car MJX H12Y+ MN-128 MN-82S LC79 MN-82 (1.9 inch rim size)",
-  "photos": [
-    "https://i.ibb.co/HLQSpJBs/88mm-3.jpg",
-    "https://i.ibb.co/8Lxc1wkb/88mm-2.jpg",
-    "https://i.ibb.co/1t3TwfD7/88mm-1.jpg"
-  ]
-},
+                   {
+                       "id": 17,
+                       "name": "88mm tires",
+                       "price": "LKR 4,000",
+                       "status": "stock",
+                       "category": "Parts",
+                       "cargo": "Local Stock",
+                       "specs": "Tires OD88MM 4PCS for 1/12 Crawler Car MJX H12Y+ MN-128 MN-82S LC79 MN-82 (1.9 inch rim size)",
+                       "photos":  [
+                                      "https://i.ibb.co/HLQSpJBs/88mm-3.jpg",
+                                      "https://i.ibb.co/8Lxc1wkb/88mm-2.jpg",
+                                      "https://i.ibb.co/1t3TwfD7/88mm-1.jpg"
+                                  ]
+                   },
 {
   "id": 176,
   "name": "1.9inch alloy wheel & 88mm tires",

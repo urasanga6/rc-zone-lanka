@@ -428,7 +428,7 @@
       <div id="cartItems" class="cart-items"></div>
       <div style="display:grid;gap:8px;">
         <select id="custPayMethod">
-          <option value="WhatsApp / Cash">Payment: Bank Transfer / Cash</option>
+          <option value="Bank Transfer / Cash">Payment: Bank Transfer / Cash</option>
           <option value="Koko Payment">Payment: Koko Payment</option>
           <option value="Card Payment">Payment: Debit / Credit Card Payment</option>
         </select>
@@ -570,7 +570,7 @@ async function fetchRemoteData() {
   if (remoteDataCache) return remoteDataCache;
   if (remoteDataPromise) return remoteDataPromise;
 
-  const DATA_VERSION = '20261231-13';
+  const DATA_VERSION = '20261231-14';
   remoteDataPromise = fetch(`./data.json?v=${encodeURIComponent(DATA_VERSION)}`, { cache: 'no-store' })
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {

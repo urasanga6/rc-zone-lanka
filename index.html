@@ -392,9 +392,21 @@
         <select id="custPayMethod">
           <option value="WhatsApp / Cash">Payment: Bank Transfer / Cash</option>
           <option value="Koko Payment">Payment: Koko Payment</option>
-          <option value="Card Payment">Payment: Card Payment</option>
+          <option value="Card Payment">Payment: Debit / Credit Card Payment</option>
         </select>
         <div id="kokoNote" style="display:none; font-size:0.84rem; color:var(--muted); margin-top:4px;"></div>
+        <div id="cardMethodsNote" style="margin-top:8px; display:none; flex-wrap:wrap; gap:6px; align-items:center;">
+  <span class="pay-badge">VISA</span>
+  <span class="pay-badge">Mastercard</span>
+  <span class="pay-badge">AMEX</span>
+  <span class="pay-badge">Discover</span>
+  <span class="pay-badge">Diners Club</span>
+  <span class="pay-badge">UnionPay</span>
+  <span class="pay-badge">FriMi</span>
+  <span class="pay-badge">HelaPay</span>
+  <span class="pay-badge">Combank Q+</span>
+  <span class="pay-badge">Google Pay</span>
+</div>
         <button class="btn wa" type="button" onclick="sendCartToWhatsApp()">Send Order to WhatsApp (0702611854)</button>
         <button class="btn danger small" type="button" onclick="clearCart()">Clear Cart</button>
       </div>
@@ -510,7 +522,7 @@ async function fetchRemoteData() {
   if (remoteDataCache) return remoteDataCache;
   if (remoteDataPromise) return remoteDataPromise;
 
-  const DATA_VERSION = '20261231-3';
+  const DATA_VERSION = '20261231-4';
   remoteDataPromise = fetch(`./data.json?v=${encodeURIComponent(DATA_VERSION)}`, { cache: 'no-store' })
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {

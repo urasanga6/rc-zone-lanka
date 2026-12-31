@@ -570,7 +570,7 @@ async function fetchRemoteData() {
   if (remoteDataCache) return remoteDataCache;
   if (remoteDataPromise) return remoteDataPromise;
 
-  const DATA_VERSION = '20261231-16';
+  const DATA_VERSION = '20261231-17';
   remoteDataPromise = fetch(`./data.json?v=${encodeURIComponent(DATA_VERSION)}`, { cache: 'no-store' })
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {
@@ -891,8 +891,7 @@ document.getElementById('custPayMethod')?.addEventListener('change', syncKokoChe
     function renderSettings() {
       const s = { ...DEFAULT_SETTINGS, ...load(KEYS.settings, {}) };
       const waNum = normalizeWaNumber(s.wa);
-      const defaultMsg = encodeURIComponent("Hi RC Zone Lanka! 
-                                            I'm interested in purchasing this RC vehicle. Could you please provide more information?");
+      const defaultMsg = encodeURIComponent("Hi RC Zone Lanka! I'm interested in purchasing this RC vehicle. Could you please provide more information?");
       const waUrl = `https://wa.me/${waNum}?text=${defaultMsg}`;
       document.getElementById('navWa').href = waUrl;
       document.getElementById('floatWa').href = waUrl;      document.getElementById('headerLogo').src = s.logo || 'images/logo.png';

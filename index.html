@@ -510,7 +510,7 @@ async function fetchRemoteData() {
   if (remoteDataCache) return remoteDataCache;
   if (remoteDataPromise) return remoteDataPromise;
 
-  const DATA_VERSION = '20261231-2';
+  const DATA_VERSION = '20261231-3';
   remoteDataPromise = fetch(`./data.json?v=${encodeURIComponent(DATA_VERSION)}`, { cache: 'no-store' })
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {
@@ -743,7 +743,9 @@ const load = (k, fallback) => {
       const payMethod = paySelect ? paySelect.value.replace(/^Payment:\s*/i, '') : 'WhatsApp / Cash';
       const models = load(KEYS.models, []);
       const isKoko = /koko/i.test(payMethod);
+const isCard = /card/i.test(payMethod);
 const kokoRate = 0.15;
+const cardRate = 0.04;
 let subtotal = 0;
 let hasUnpricedItem = false;
 
@@ -765,11 +767,14 @@ if (Number.isFinite(numericPrice) && numericPrice > 0) {
         }),
         `Payment Method: ${payMethod}`
         ];
-        const kokoFee = isKoko ? Math.round(subtotal * kokoRate) : 0;
-const finalTotal = subtotal + kokoFee;
+       const surchargeRate = isKoko ? kokoRate : (isCard ? cardRate : 0);
+const surchargeLabel = isKoko ? 'Koko Surcharge (15%)' : 'Card Surcharge (4%)';
+const surchargeFee = surchargeRate > 0 ? Math.round(subtotal * surchargeRate) : 0;
+const finalTotal = subtotal + surchargeFee;
+
 const summaryLines = [
   `Subtotal: LKR ${subtotal.toLocaleString()}`,
-  ...(isKoko ? [`Koko Surcharge (15%): +LKR ${kokoFee.toLocaleString()}`] : []),
+  ...(surchargeRate > 0 ? [`${surchargeLabel}: +LKR ${surchargeFee.toLocaleString()}`] : []),
   `Total: LKR ${finalTotal.toLocaleString()}${hasUnpricedItem ? ' (excl. unpriced items)' : ''}`
 ];
 
@@ -777,15 +782,24 @@ const summaryLines = [
 const url = `https://wa.me/${waNum}?text=${encodeURIComponent(message)}`;
       window.open(url, '_blank', 'noopener');
     }
-    function syncKokoCheckoutNote() {
+  function syncKokoCheckoutNote() {
   const paySelect = document.getElementById('custPayMethod');
   const noteEl = document.getElementById('kokoNote');
   if (!paySelect || !noteEl) return;
 
-  const isKoko = /koko/i.test(paySelect.value || '');
+  const val = paySelect.value || '';
+  const isKoko = /koko/i.test(val);
+  const isCard = /card/i.test(val);
+  const rate = isKoko ? 0.15 : (isCard ? 0.04 : 0);
+
+  if (!rate) {
+    noteEl.style.display = 'none';
+    noteEl.textContent = '';
+    return;
+  }
+
   const cart = load(KEYS.cart, []);
   const models = load(KEYS.models, []);
-
   const subtotal = cart.reduce((sum, item) => {
     const m = models.find(x => String(x.id) === String(item.id));
     const rawPrice = item.price || (m ? m.price : '');
@@ -794,13 +808,12 @@ const url = `https://wa.me/${waNum}?text=${encodeURIComponent(message)}`;
     return sum + (Number.isFinite(num) ? num * qty : 0);
   }, 0);
 
-  const kokoFee = Math.round(subtotal * 0.15);
-  noteEl.style.display = isKoko ? 'block' : 'none';
-  noteEl.textContent = isKoko
-    ? `Koko Payment adds 15% (+LKR ${kokoFee.toLocaleString()})`
-    : '';
-}
-
+  const fee = Math.round(subtotal * rate);
+  const pct = isKoko ? 15 : 4;
+  const label = isKoko ? 'Koko Payment' : 'Credit / Debit Card';
+  noteEl.style.display = 'block';
+  noteEl.textContent = `${label} adds ${pct}% (+LKR ${fee.toLocaleString()})`;
+}  
 document.getElementById('custPayMethod')?.addEventListener('change', syncKokoCheckoutNote);
 
     function renderSettings() {

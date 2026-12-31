@@ -570,7 +570,7 @@ async function fetchRemoteData() {
   if (remoteDataCache) return remoteDataCache;
   if (remoteDataPromise) return remoteDataPromise;
 
-  const DATA_VERSION = '20261231-14';
+  const DATA_VERSION = '20261231-15';
   remoteDataPromise = fetch(`./data.json?v=${encodeURIComponent(DATA_VERSION)}`, { cache: 'no-store' })
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {
@@ -894,7 +894,7 @@ document.getElementById('custPayMethod')?.addEventListener('change', syncKokoChe
       const defaultMsg = encodeURIComponent("Hi RC Zone Lanka! 👋 I'm interested in purchasing this RC vehicle. Could you please provide more information?");
       const waUrl = `https://wa.me/${waNum}?text=${defaultMsg}`;
       document.getElementById('navWa').href = waUrl;
-      document.getElementById('floatWa').href = `https://wa.me/${waNum}`;      document.getElementById('headerLogo').src = s.logo || 'images/logo.png';
+      document.getElementById('floatWa').href = waUrl;      document.getElementById('headerLogo').src = s.logo || 'images/logo.png';
       document.getElementById('heroLocation').textContent = s.location || 'Monaragala, Sri Lanka';
       document.getElementById('headerLocation').textContent = `${s.location || 'Monaragala, Sri Lanka'} • Official RC Showcase`;
       document.getElementById('footerLocation').textContent = `📍 ${s.location || 'Monaragala, Sri Lanka'} • WhatsApp: 0${waNum.slice(-9)}`;

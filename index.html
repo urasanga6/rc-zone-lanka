@@ -279,6 +279,21 @@
 .logo-chip.frimi { background: #ea580c; color: #ffffff; }
 .logo-chip.hela { background: #0ea5e9; color: #ffffff; }
 .logo-chip.qplus { background: #7c3aed; color: #ffffff; }
+    .logo-koko {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+.logo-chip.bank { background: #1e40af; color: #ffffff; }
+.logo-chip.cash { background: #15803d; color: #ffffff; }
+.logo-chip.slip { background: #475569; color: #ffffff; }
   </style>
 </head>
 <body>
@@ -442,18 +457,41 @@
     </div>
   </div>
 </div>
-
 <div id="kokoMediaNote" class="pay-cards" style="display:none;">
   <div class="pay-card">
     <div class="pay-card-logos">
       <span class="logo-koko">KOKO</span>
     </div>
-    <div>
-      <div class="pay-card-title">Koko Pay (+15%)</div>
+    <div style="min-width:0;">
+      <div class="pay-card-title">Koko Payment (+15%)</div>
       <div class="pay-card-sub">Buy Now Pay Later • Interest-free installments</div>
+      <div class="pay-mini-logos">
+        <span class="logo-chip">KOKO</span>
+        <span class="logo-chip">3 Splits</span>
+        <span class="logo-chip">0% Interest</span>
+      </div>
     </div>
   </div>
 </div>
+
+<div id="bankCashNote" class="pay-cards" style="display:none;">
+  <div class="pay-card">
+    <div class="pay-card-logos">
+      <span class="logo-chip bank">BANK</span>
+      <span class="logo-chip cash">CASH</span>
+    </div>
+    <div style="min-width:0;">
+      <div class="pay-card-title">Bank Transfer / Cash (0% Extra)</div>
+      <div class="pay-card-sub">Direct transfer or cash handover • No surcharge</div>
+      <div class="pay-mini-logos">
+        <span class="logo-chip bank">Bank Transfer</span>
+        <span class="logo-chip slip">Slip Verify</span>
+        <span class="logo-chip cash">Cash Payment</span>
+      </div>
+    </div>
+  </div>
+</div>
+
         <button class="btn wa" type="button" onclick="sendCartToWhatsApp()">Send Order to WhatsApp (0702611854)</button>
         <button class="btn danger small" type="button" onclick="clearCart()">Clear Cart</button>
       </div>
@@ -569,7 +607,7 @@ async function fetchRemoteData() {
   if (remoteDataCache) return remoteDataCache;
   if (remoteDataPromise) return remoteDataPromise;
 
-  const DATA_VERSION = '20261231-5';
+  const DATA_VERSION = '20261231-6';
   remoteDataPromise = fetch(`./data.json?v=${encodeURIComponent(DATA_VERSION)}`, { cache: 'no-store' })
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {
@@ -858,6 +896,8 @@ const url = `https://wa.me/${waNum}?text=${encodeURIComponent(message)}`;
 const kokoBox = document.getElementById('kokoMediaNote');
 if (cardBox) cardBox.style.display = 'none';
 if (kokoBox) kokoBox.style.display = 'none';
+    const bankBox = document.getElementById('bankCashNote');
+if (bankBox) bankBox.style.display = 'grid';
     return;
   }
 
@@ -876,10 +916,12 @@ if (kokoBox) kokoBox.style.display = 'none';
   const label = isKoko ? 'Koko Payment' : 'Credit / Debit Card';
   noteEl.style.display = 'block';
   noteEl.textContent = `${label} adds ${pct}% (+LKR ${fee.toLocaleString()})`;
-    const cardBox = document.getElementById('cardMethodsNote');
+ const cardBox = document.getElementById('cardMethodsNote');
 const kokoBox = document.getElementById('kokoMediaNote');
+const bankBox = document.getElementById('bankCashNote');
 if (cardBox) cardBox.style.display = isCard ? 'grid' : 'none';
 if (kokoBox) kokoBox.style.display = isKoko ? 'grid' : 'none';
+if (bankBox) bankBox.style.display = (!isCard && !isKoko) ? 'grid' : 'none';  
 }  
 document.getElementById('custPayMethod')?.addEventListener('change', syncKokoCheckoutNote);
 

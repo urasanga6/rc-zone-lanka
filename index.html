@@ -394,6 +394,7 @@
           <option value="Koko Payment">Payment: Koko Payment</option>
           <option value="Card Payment">Payment: Card Payment</option>
         </select>
+        <div id="kokoNote" style="display:none; font-size:0.84rem; color:var(--muted); margin-top:4px;"></div>
         <button class="btn wa" type="button" onclick="sendCartToWhatsApp()">Send Order to WhatsApp (0702611854)</button>
         <button class="btn danger small" type="button" onclick="clearCart()">Clear Cart</button>
       </div>
@@ -509,7 +510,7 @@ async function fetchRemoteData() {
   if (remoteDataCache) return remoteDataCache;
   if (remoteDataPromise) return remoteDataPromise;
 
-  const DATA_VERSION = '20261231-1';
+  const DATA_VERSION = '20261231-2';
   remoteDataPromise = fetch(`./data.json?v=${encodeURIComponent(DATA_VERSION)}`, { cache: 'no-store' })
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {
@@ -741,23 +742,66 @@ const load = (k, fallback) => {
       const paySelect = document.getElementById('custPayMethod');
       const payMethod = paySelect ? paySelect.value.replace(/^Payment:\s*/i, '') : 'WhatsApp / Cash';
       const models = load(KEYS.models, []);
+      const isKoko = /koko/i.test(payMethod);
+const kokoRate = 0.15;
+let subtotal = 0;
+let hasUnpricedItem = false;
 
       const lines = [
         ...cart.map(item => {
           const m = models.find(x => String(x.id) === String(item.id));
           const price = item.price || (m ? m.price : 'N/A');
           const qty = item.qty || 1;
+          const numericPrice = Number(String(price || '').replace(/[^\d.]/g, ''));
+if (Number.isFinite(numericPrice) && numericPrice > 0) {
+  subtotal += numericPrice * qty;
+} else {
+  hasUnpricedItem = true;
+}
           const isPreorder = (item.status || m?.status) === 'preorder';
           const cargo = item.cargo || (m?.cargo || 'Sea Cargo (45–55 Days)');
           const cargoLine = isPreorder ? `\nCargo: ${cargo}` : '';
           return `RC Name: ${item.name}\nQty: ${qty} pcs\nPrice: ${price}${cargoLine}`;
         }),
         `Payment Method: ${payMethod}`
-      ];
+        ];
+        const kokoFee = isKoko ? Math.round(subtotal * kokoRate) : 0;
+const finalTotal = subtotal + kokoFee;
+const summaryLines = [
+  `Subtotal: LKR ${subtotal.toLocaleString()}`,
+  ...(isKoko ? [`Koko Surcharge (15%): +LKR ${kokoFee.toLocaleString()}`] : []),
+  `Total: LKR ${finalTotal.toLocaleString()}${hasUnpricedItem ? ' (excl. unpriced items)' : ''}`
+];
 
-      const url = `https://wa.me/${waNum}?text=${encodeURIComponent(lines.join('\n\n'))}`;
+      const message = [...lines, ...summaryLines].join('\n\n');
+const url = `https://wa.me/${waNum}?text=${encodeURIComponent(message)}`;
       window.open(url, '_blank', 'noopener');
     }
+    function syncKokoCheckoutNote() {
+  const paySelect = document.getElementById('custPayMethod');
+  const noteEl = document.getElementById('kokoNote');
+  if (!paySelect || !noteEl) return;
+
+  const isKoko = /koko/i.test(paySelect.value || '');
+  const cart = load(KEYS.cart, []);
+  const models = load(KEYS.models, []);
+
+  const subtotal = cart.reduce((sum, item) => {
+    const m = models.find(x => String(x.id) === String(item.id));
+    const rawPrice = item.price || (m ? m.price : '');
+    const num = Number(String(rawPrice).replace(/[^\d.]/g, ''));
+    const qty = item.qty || 1;
+    return sum + (Number.isFinite(num) ? num * qty : 0);
+  }, 0);
+
+  const kokoFee = Math.round(subtotal * 0.15);
+  noteEl.style.display = isKoko ? 'block' : 'none';
+  noteEl.textContent = isKoko
+    ? `Koko Payment adds 15% (+LKR ${kokoFee.toLocaleString()})`
+    : '';
+}
+
+document.getElementById('custPayMethod')?.addEventListener('change', syncKokoCheckoutNote);
 
     function renderSettings() {
       const s = { ...DEFAULT_SETTINGS, ...load(KEYS.settings, {}) };

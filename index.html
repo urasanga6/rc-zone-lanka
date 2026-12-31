@@ -319,7 +319,6 @@
   <main id="top" class="container">
     <section class="hero">
       <h1>RC ZONE LANKA</h1>
-      <p>Sri Lanka's RC Crawlers, High-Speed Models, Upgrades & Pre-Orders. Click any photo to open full screen.</p>
       <!-- Import Notice Banner -->
 <div style="margin: 14px 0; padding: 12px 16px; border-radius: 12px; background: rgba(0, 136, 255, 0.14); border: 1px solid rgba(0, 136, 255, 0.35); color: #eef6ff; font-size: 14px; line-height: 1.6;">
   <div style="font-weight: 600;">ලංකාවේ අඩුම මිලට, ඔබට අවශ්‍ය ඕනෑම මාදිලියක RC වාහනයක් අපෙන් ගෙන්වා ගත හැකියි! 🚙🔥</div>
@@ -347,10 +346,7 @@
           <strong>Air Cargo Pre-Order</strong>
           <span>14 Days express delivery (Price increases)</span>
         </div>
-        <div class="cargo-card">
-          <strong>Payments & Delivery</strong>
-          <span>Koko • Card • Island Wide Free Delivery</span>
-        </div>
+        
       </div>
     </section>
 
@@ -568,7 +564,7 @@ async function fetchRemoteData() {
   if (remoteDataCache) return remoteDataCache;
   if (remoteDataPromise) return remoteDataPromise;
 
-  const DATA_VERSION = '20261231-19';
+  const DATA_VERSION = '20261231-20';
   remoteDataPromise = fetch(`./data.json?v=${encodeURIComponent(DATA_VERSION)}`, { cache: 'no-store' })
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {

@@ -432,36 +432,10 @@
           <option value="Koko Payment">Payment: Koko Payment</option>
           <option value="Card Payment">Payment: Debit / Credit Card Payment</option>
         </select>
+        <div id="cardMethodsNote" class="pay-cards" style="display:none;"><div class="pay-card"><div style="min-width:0;"><div class="pay-logos"><span class="pay-chip">VISA</span><span class="pay-chip">Mastercard</span><span class="pay-chip">AMEX</span><span class="pay-chip">LankaQR</span></div><div class="pay-card-title">Debit / Credit Card Payment (+4%)</div><div class="pay-card-sub">OnePay Supported Cards &amp; Wallets</div></div></div></div>
+<div id="kokoMediaNote" class="pay-cards" style="display:none;"><div class="pay-card"><div style="min-width:0;"><div class="pay-logos"><span class="pay-chip">KOKO</span><span class="pay-chip">3 Splits</span></div><div class="pay-card-title">Koko Payment (+15%)</div><div class="pay-card-sub">Buy Now Pay Later • Interest-free installments</div></div></div></div>
+<div id="bankCashNote" class="pay-cards" style="display:none;"><div class="pay-card"><div style="min-width:0;"><div class="pay-logos"><span class="pay-chip">BANK</span><span class="pay-chip">CASH</span></div><div class="pay-card-title">Bank Transfer / Cash (0% Extra)</div><div class="pay-card-sub">Direct transfer or cash handover • No surcharge</div></div></div></div>
         <div id="kokoNote" style="display:none; font-size:0.84rem; color:var(--muted); margin-top:4px;"></div>
-      <div id="cardMethodsNote" class="pay-cards" style="display:none;">
-  <div class="pay-card">
-    <img src="./card.jpg" alt="Debit / Credit Cards" onerror="this.style.display='none'" style="width:100%;max-height:185px;object-fit:contain;border-radius:10px;display:block;background:#fff;"><img src="./card.jpg" alt="Debit / Credit Cards" onerror="this.style.display='none'" style="width:100%;max-height:185px;object-fit:contain;border-radius:10px;display:block;background:#fff;"><img src="./card.jpg" alt="Debit / Credit Cards" onerror="this.style.display='none'" style="width:100%;max-height:185px;object-fit:contain;border-radius:10px;display:block;background:#fff;"><img src="./card.jpg" alt="Debit / Credit Cards" onerror="this.style.display='none'" style="width:100%;max-height:185px;object-fit:contain;border-radius:10px;display:block;background:#fff;">
-    <div style="min-width:0;">
-      <div class="pay-card-title">Debit / Credit Card Payment (+4%)</div>
-      <div class="pay-card-sub">OnePay Supported Cards &amp; Wallets</div>
-      </div>
-    </div>
-  </div>
-</div>
-<div id="kokoMediaNote" class="pay-cards" style="display:none;">
-  <div class="pay-card"><img src="./koko.jpg" alt="Koko Payment" onerror="this.style.display='none'" style="width:100%;max-height:185px;object-fit:contain;border-radius:10px;display:block;background:#fff;">
-    <div style="min-width:0;">
-      <div class="pay-card-title">Koko Payment (+15%)</div>
-      <div class="pay-card-sub">Buy Now Pay Later • Interest-free installments</div>
-    </div>   
-    </div>
-  </div>
-</div>
-
-<div id="bankCashNote" class="pay-cards" style="display:none;">
-  <div class="pay-card">
-   <img src="./cash.jpg" alt="Bank Transfer / Cash" onerror="this.style.display='none'" style="width:100%;max-height:185px;object-fit:contain;border-radius:10px;display:block;background:#fff;">
-    </div>
-    <div style="min-width:0;">
-      <div class="pay-card-title">Bank Transfer / Cash (0% Extra)</div>
-      <div class="pay-card-sub">Direct transfer or cash handover • No surcharge</div>
-</div>
-
         <button class="btn wa" type="button" onclick="sendCartToWhatsApp()">Send Order to WhatsApp (0702611854)</button>
         <button class="btn danger small" type="button" onclick="clearCart()">Clear Cart</button>
       </div>
@@ -577,7 +551,7 @@ async function fetchRemoteData() {
   if (remoteDataCache) return remoteDataCache;
   if (remoteDataPromise) return remoteDataPromise;
 
-  const DATA_VERSION = '20261231-7';
+  const DATA_VERSION = '20261231-8';
   remoteDataPromise = fetch(`./data.json?v=${encodeURIComponent(DATA_VERSION)}`, { cache: 'no-store' })
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {

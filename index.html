@@ -256,6 +256,29 @@
       background: rgba(14, 22, 36, 0.9); border: 1px solid var(--line);
       color: var(--blue-2); padding: 5px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
     }
+    .pay-mini-logos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.logo-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+.logo-chip.amex { background: #0284c7; color: #ffffff; }
+.logo-chip.union { background: #1d4ed8; color: #ffffff; }
+.logo-chip.frimi { background: #ea580c; color: #ffffff; }
+.logo-chip.hela { background: #0ea5e9; color: #ffffff; }
+.logo-chip.qplus { background: #7c3aed; color: #ffffff; }
   </style>
 </head>
 <body>
@@ -395,17 +418,41 @@
           <option value="Card Payment">Payment: Debit / Credit Card Payment</option>
         </select>
         <div id="kokoNote" style="display:none; font-size:0.84rem; color:var(--muted); margin-top:4px;"></div>
-        <div id="cardMethodsNote" style="margin-top:8px; display:none; flex-wrap:wrap; gap:6px; align-items:center;">
-  <span class="pay-badge">VISA</span>
-  <span class="pay-badge">Mastercard</span>
-  <span class="pay-badge">AMEX</span>
-  <span class="pay-badge">Discover</span>
-  <span class="pay-badge">Diners Club</span>
-  <span class="pay-badge">UnionPay</span>
-  <span class="pay-badge">FriMi</span>
-  <span class="pay-badge">HelaPay</span>
-  <span class="pay-badge">Combank Q+</span>
-  <span class="pay-badge">Google Pay</span>
+      <div id="cardMethodsNote" class="pay-cards" style="display:none;">
+  <div class="pay-card">
+    <div class="pay-card-logos">
+      <span class="logo-visa">VISA</span>
+      <span class="logo-mc" aria-hidden="true"><span class="mc-r"></span><span class="mc-y"></span></span>
+    </div>
+    <div style="min-width:0;">
+      <div class="pay-card-title">Debit / Credit Card Payment (+4%)</div>
+      <div class="pay-card-sub">OnePay Supported Cards &amp; Wallets</div>
+      <div class="pay-mini-logos">
+        <span class="logo-chip">VISA</span>
+        <span class="logo-chip">Mastercard</span>
+        <span class="logo-chip amex">AMEX</span>
+        <span class="logo-chip">Discover</span>
+        <span class="logo-chip">Diners Club</span>
+        <span class="logo-chip union">UnionPay</span>
+        <span class="logo-chip frimi">FriMi</span>
+        <span class="logo-chip hela">HelaPay</span>
+        <span class="logo-chip qplus">Combank Q+</span>
+        <span class="logo-chip">G Pay</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="kokoMediaNote" class="pay-cards" style="display:none;">
+  <div class="pay-card">
+    <div class="pay-card-logos">
+      <span class="logo-koko">KOKO</span>
+    </div>
+    <div>
+      <div class="pay-card-title">Koko Pay (+15%)</div>
+      <div class="pay-card-sub">Buy Now Pay Later • Interest-free installments</div>
+    </div>
+  </div>
 </div>
         <button class="btn wa" type="button" onclick="sendCartToWhatsApp()">Send Order to WhatsApp (0702611854)</button>
         <button class="btn danger small" type="button" onclick="clearCart()">Clear Cart</button>
@@ -522,7 +569,7 @@ async function fetchRemoteData() {
   if (remoteDataCache) return remoteDataCache;
   if (remoteDataPromise) return remoteDataPromise;
 
-  const DATA_VERSION = '20261231-4';
+  const DATA_VERSION = '20261231-5';
   remoteDataPromise = fetch(`./data.json?v=${encodeURIComponent(DATA_VERSION)}`, { cache: 'no-store' })
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {
@@ -807,6 +854,10 @@ const url = `https://wa.me/${waNum}?text=${encodeURIComponent(message)}`;
   if (!rate) {
     noteEl.style.display = 'none';
     noteEl.textContent = '';
+    const cardBox = document.getElementById('cardMethodsNote');
+const kokoBox = document.getElementById('kokoMediaNote');
+if (cardBox) cardBox.style.display = 'none';
+if (kokoBox) kokoBox.style.display = 'none';
     return;
   }
 
@@ -825,6 +876,10 @@ const url = `https://wa.me/${waNum}?text=${encodeURIComponent(message)}`;
   const label = isKoko ? 'Koko Payment' : 'Credit / Debit Card';
   noteEl.style.display = 'block';
   noteEl.textContent = `${label} adds ${pct}% (+LKR ${fee.toLocaleString()})`;
+    const cardBox = document.getElementById('cardMethodsNote');
+const kokoBox = document.getElementById('kokoMediaNote');
+if (cardBox) cardBox.style.display = isCard ? 'grid' : 'none';
+if (kokoBox) kokoBox.style.display = isKoko ? 'grid' : 'none';
 }  
 document.getElementById('custPayMethod')?.addEventListener('change', syncKokoCheckoutNote);
 

@@ -560,7 +560,10 @@
 let remoteDataCache = null;
 let remoteDataPromise = null;
 
-async function fetchRemoteData() {
+localStorage.removeItem('rczl_models_v2');
+localStorage.removeItem('rczl_settings_v2');
+localStorage.removeItem('rczl_reviews_v2');
+    async function fetchRemoteData() {
   if (remoteDataCache) return remoteDataCache;
   if (remoteDataPromise) return remoteDataPromise;
 
